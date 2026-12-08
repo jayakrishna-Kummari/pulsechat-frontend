@@ -10,12 +10,15 @@ const API_URL = 'https://pulsechat-backend-p3to.onrender.com'
 class Home extends Component {
   state = {
     usersList: [],
-    activeUser: null, // Select చేసిన contact object
+    activeUser: null,
     messagesList: [],
     messageInput: '',
     onlineUsers: [],
+    typingUsers: [],
     isLoadingUsers: true,
   }
+
+  typingTimeout = null
 
   componentDidMount() {
     this.getUsersList()
@@ -25,6 +28,9 @@ class Home extends Component {
   componentWillUnmount() {
     if (this.socket) {
       this.socket.disconnect()
+    }
+    if (this.typingTimeout) {
+      clearTimeout(this.typingTimeout)
     }
   }
 
@@ -37,7 +43,24 @@ class Home extends Component {
 
     // Online users list update
     this.socket.on('online_users', onlineIds => {
-      this.setState({onlineUsers: onlineIds})
+      this.setState({onlineUsers: onlineIds.map(String)})
+    })
+
+    // Typing indicators
+    this.socket.on('user_typing', ({sender_id}) => {
+      const idStr = String(sender_id)
+      this.setState(prevState => ({
+        typingUsers: prevState.typingUsers.includes(idStr)
+          ? prevState.typingUsers
+          : [...prevState.typingUsers, idStr],
+      }))
+    })
+
+    this.socket.on('user_stop_typing', ({sender_id}) => {
+      const idStr = String(sender_id)
+      this.setState(prevState => ({
+        typingUsers: prevState.typingUsers.filter(id => id !== idStr),
+      }))
     })
 
     // కొత్తగా message వచ్చినప్పుడు
@@ -45,8 +68,8 @@ class Home extends Component {
       const {activeUser} = this.state
       if (
         activeUser &&
-        (newMessage.sender_id === activeUser.id ||
-          newMessage.receiver_id === activeUser.id)
+        (String(newMessage.sender_id) === String(activeUser.id) ||
+          String(newMessage.receiver_id) === String(activeUser.id))
       ) {
         this.setState(prevState => ({
           messagesList: [...prevState.messagesList, newMessage],
@@ -99,7 +122,6 @@ class Home extends Component {
       if (response.ok) {
         const history = await response.json()
         this.setState({messagesList: history})
-        console.log('Backend History:', history)
       }
     } catch (error) {
       console.error('Error fetching chat history:', error)
@@ -111,7 +133,26 @@ class Home extends Component {
     this.setState({activeUser: null})
   }
 
-  // 5. Message పంపడం
+  // 5. Input change & Typing event emit
+  handleInputChange = event => {
+    const {value} = event.target
+    const {activeUser} = this.state
+    this.setState({messageInput: value})
+
+    if (this.socket && activeUser) {
+      this.socket.emit('typing', {receiver_id: activeUser.id})
+
+      if (this.typingTimeout) {
+        clearTimeout(this.typingTimeout)
+      }
+
+      this.typingTimeout = setTimeout(() => {
+        this.socket.emit('stop_typing', {receiver_id: activeUser.id})
+      }, 1500)
+    }
+  }
+
+  // 6. Message పంపడం
   onSendMessage = event => {
     event.preventDefault()
     const {messageInput, activeUser} = this.state
@@ -122,10 +163,9 @@ class Home extends Component {
       content: messageInput.trim(),
     }
 
-    // Socket ద్వారా backend కి పంపడం
     this.socket.emit('send_message', messagePayload)
+    this.socket.emit('stop_typing', {receiver_id: activeUser.id})
 
-    // UI లో వెంటనే మన message కనిపించడానికి optimistic update
     const localMsg = {
       id: Date.now(),
       receiver_id: activeUser.id,
@@ -139,7 +179,7 @@ class Home extends Component {
     }))
   }
 
-  // 6. Logout
+  // 7. Logout
   onClickLogout = () => {
     const {history} = this.props
     Cookies.remove('jwt_token')
@@ -150,7 +190,13 @@ class Home extends Component {
   }
 
   renderSidebar = () => {
-    const {usersList, activeUser, onlineUsers, isLoadingUsers} = this.state
+    const {
+      usersList,
+      activeUser,
+      onlineUsers,
+      typingUsers,
+      isLoadingUsers,
+    } = this.state
     const sidebarMobileClass = activeUser ? 'hide-on-mobile' : ''
 
     return (
@@ -176,7 +222,8 @@ class Home extends Component {
           ) : (
             usersList.map(user => {
               const isSelected = activeUser && activeUser.id === user.id
-              const isOnline = onlineUsers.includes(user.id)
+              const isOnline = onlineUsers.includes(String(user.id))
+              const isTyping = typingUsers.includes(String(user.id))
 
               return (
                 <div
@@ -193,7 +240,7 @@ class Home extends Component {
                   <div className="contact-info">
                     <p className="contact-name">{user.username}</p>
                     <p className="contact-status">
-                      {isOnline ? 'Online' : 'Offline'}
+                      {isTyping ? 'Typing...' : isOnline ? 'Online' : 'Offline'}
                     </p>
                   </div>
                 </div>
@@ -206,7 +253,13 @@ class Home extends Component {
   }
 
   renderChatWindow = () => {
-    const {activeUser, messagesList, messageInput, onlineUsers} = this.state
+    const {
+      activeUser,
+      messagesList,
+      messageInput,
+      onlineUsers,
+      typingUsers,
+    } = this.state
     const chatMobileClass = activeUser ? '' : 'hide-on-mobile'
 
     if (!activeUser) {
@@ -219,7 +272,8 @@ class Home extends Component {
       )
     }
 
-    const isOnline = onlineUsers.includes(activeUser.id)
+    const isOnline = onlineUsers.includes(String(activeUser.id))
+    const isTyping = typingUsers.includes(String(activeUser.id))
 
     return (
       <div className={`chat-window ${chatMobileClass}`}>
@@ -238,7 +292,7 @@ class Home extends Component {
           <div className="header-user-info">
             <h3 className="header-username">{activeUser.username}</h3>
             <span className="header-status">
-              {isOnline ? 'Online' : 'Offline'}
+              {isTyping ? 'Typing...' : isOnline ? 'Online' : 'Offline'}
             </span>
           </div>
         </div>
@@ -246,7 +300,8 @@ class Home extends Component {
         {/* Messages Area */}
         <div className="messages-container">
           {messagesList.map(msg => {
-            const isSentByMe = msg.isOwn || msg.receiver_id === activeUser.id
+            const isSentByMe =
+              msg.isOwn || String(msg.receiver_id) === String(activeUser.id)
             return (
               <div
                 key={msg.id}
@@ -265,7 +320,7 @@ class Home extends Component {
             className="message-input"
             placeholder="Type a message..."
             value={messageInput}
-            onChange={e => this.setState({messageInput: e.target.value})}
+            onChange={this.handleInputChange}
           />
           <button type="submit" className="send-btn">
             <BsSend />
