@@ -46,7 +46,7 @@ class RegisterForm extends Component {
     event.preventDefault()
     const {name, username, password, confirmPassword} = this.state
     const registerDetails = {name, username, password}
-    const url = 'https://pulsechat-backend-p3tc.onrender.com/user/register'
+    const url = 'https://pulsechat-backend-p3to.onrender.com/user/register'
 
     if (password !== confirmPassword) {
       this.setState({

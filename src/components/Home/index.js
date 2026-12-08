@@ -5,7 +5,7 @@ import {io} from 'socket.io-client'
 import {BsArrowLeft, BsSend, BsChatDots, BsBoxArrowRight} from 'react-icons/bs'
 import './index.css'
 
-const API_URL = 'https://pulsechat-backend-p3tc.onrender.com'
+const API_URL = 'https://pulsechat-backend-p3to.onrender.com'
 
 class Home extends Component {
   state = {
