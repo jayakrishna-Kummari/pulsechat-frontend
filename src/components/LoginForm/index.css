@@ -1,0 +1,299 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.pulse-login-bg {
+  min-height: 100vh;
+  background-color: #f1f5f9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  font-family: 'Inter', 'Roboto', sans-serif;
+}
+
+/* Mobile Layout (< 768px) */
+.pulse-login-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pulse-brand-panel {
+  background: linear-gradient(145deg, #4f46e5 0%, #3730a3 50%, #2563eb 100%);
+  color: #ffffff;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pulse-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-logo-box {
+  width: 38px;
+  height: 38px;
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.pulse-brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+/* Hide chat preview bubbles on small mobile screens to save vertical space */
+.pulse-bubbles-wrapper {
+  display: none;
+}
+
+.pulse-brand-footer {
+  margin-top: 20px;
+}
+
+.pulse-tagline {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.pulse-features-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: #e0e7ff;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Form Section */
+.pulse-form-panel {
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.pulse-form-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.pulse-form-subtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 26px;
+}
+
+.pulse-input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.pulse-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  letter-spacing: 0.6px;
+  margin-bottom: 7px;
+}
+
+.pulse-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #0f172a;
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pulse-input::placeholder {
+  color: #94a3b8;
+}
+
+.pulse-input:focus {
+  border-color: #4f46e5;
+  background-color: #ffffff;
+}
+
+/* Password Eye Button */
+.pulse-password-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pulse-password-input {
+  padding-right: 42px;
+}
+
+/* Hide browser default eye icon */
+.pulse-password-input::-ms-reveal,
+.pulse-password-input::-ms-clear {
+  display: none;
+}
+
+.pulse-eye-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: color 0.2s ease;
+}
+
+.pulse-eye-btn:hover {
+  color: #4f46e5;
+}
+
+.pulse-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.pulse-submit-btn {
+  height: 46px;
+  background-color: #4338ca;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.pulse-submit-btn:hover {
+  background-color: #3730a3;
+}
+
+.pulse-switch-text {
+  margin-top: 20px;
+  font-size: 13.5px;
+  color: #475569;
+  text-align: center;
+}
+
+.pulse-switch-link {
+  color: #4338ca;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pulse-switch-link:hover {
+  text-decoration: underline;
+}
+
+/* Desktop Split-Screen Layout (>= 768px) */
+@media screen and (min-width: 768px) {
+  .pulse-login-card {
+    max-width: 960px;
+    min-height: 580px;
+    flex-direction: row;
+  }
+
+  .pulse-brand-panel {
+    width: 48%;
+    padding: 40px 36px;
+  }
+
+  .pulse-bubbles-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .chat-bubble {
+    padding: 16px 18px;
+    border-radius: 14px;
+    max-width: 88%;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .received-bubble {
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    align-self: flex-start;
+  }
+
+  .sent-bubble {
+    background-color: #ffffff;
+    align-self: flex-end;
+  }
+
+  .bubble-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #c7d2fe;
+    margin-bottom: 6px;
+  }
+
+  .sent-meta {
+    color: #4f46e5;
+  }
+
+  .bubble-text {
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #ffffff;
+  }
+
+  .sent-text {
+    color: #1e293b;
+  }
+
+  .pulse-tagline {
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .pulse-features-row {
+    gap: 16px;
+    font-size: 12.5px;
+  }
+
+  .pulse-form-panel {
+    width: 52%;
+    justify-content: center;
+    padding: 48px 54px;
+  }
+}
